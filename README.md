@@ -1,56 +1,70 @@
-# GrimoireLab Discord: the contribution, modeled as a Prism
+![Illustrative UOR Foundation artwork for the GrimoireLab Discord contribution](assets/readme-banner-PLACEHOLDER.png)
 
-This repository models one upstream contribution to
-[GrimoireLab](https://chaoss.github.io/grimoirelab/) 2.0, in CHAOSS branding:
+*Provisional Foundation artwork for this repository; it is not CHAOSS or GrimoireLab branding, and it has not been approved as a project mark.*
 
-- a [Perceval](https://github.com/chaoss/grimoirelab-perceval) backend that
-  reads a Discord guild channel through the Discord API v10, and
-- a [Chronicler](https://github.com/chaoss/grimoirelab-chronicler) eventizer
-  that turns those items into CloudEvents.
+# GrimoireLab Discord
 
-The model states the backend's paging behavior as a state machine, proves its
-invariants in Lean 4, and carries the security, threat, quality and compliance
-models that the upstream's maintainers, users and security reviewers each need.
+**Modeling a Discord contribution for GrimoireLab, with an inspectable path from design to verification and upstream review.**
 
-## Single source
+[Why this exists](#why-this-exists) · [Scope and status](#scope-and-status) · [Verify](#verify-the-model) · [Artifacts](#model-and-evidence-artifacts) · [Upstream changes](#upstream-code-and-pull-requests) · [License](#license-and-attribution)
 
-`app/prompt.json` is the only hand-written model file. Everything under
-`app/src/`, `site/brand/upstream/`, `features/` and `model/` is its build, by
-the builder that `prism/builder.lock.json` pins:
+[![Bootstrap acceptance](https://github.com/UOR-Foundation/grimoirelab-discord/actions/workflows/bootstrap.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/grimoirelab-discord/actions/workflows/bootstrap.yml)
+[![Generated artifact check](https://github.com/UOR-Foundation/grimoirelab-discord/actions/workflows/prism-build.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/grimoirelab-discord/actions/workflows/prism-build.yml)
 
-```
+## Why this exists
+
+Discord activity can inform a software project's contribution history, but importing it responsibly means preserving paging behavior, identifiers, security boundaries, and the upstream project's data model. This repository explores that work as a modeled contribution to [GrimoireLab](https://chaoss.github.io/grimoirelab/) 2.0. **The repository is not an official CHAOSS release or evidence that upstream changes have been accepted.**
+
+The intended contribution has two separately reviewable parts:
+
+- A [Perceval](https://github.com/chaoss/grimoirelab-perceval) backend reading a Discord guild channel through Discord API v10.
+- A [Chronicler](https://github.com/chaoss/grimoirelab-chronicler) eventizer converting the imported items into CloudEvents.
+
+The model represents backend paging as a state machine and contains Lean 4 proofs and security, threat, quality, and compliance models. Those artifacts do not by themselves establish that an upstream integration has been merged or deployed.
+
+## Scope and status
+
+This is **modeled contribution and upstream-preparation work**. The source describes behavior and evidence; the complete implementation's acceptance status must be determined from the exact pinned toolchain and upstream tests.
+
+The generated source includes Discord pagination and cursor handling, rate-limit behavior, failure cases, and stakeholder-specific architectural views. CHAOSS naming and licensed upstream assets remain separate from the Foundation's provisional repository banner.
+
+## Verify the model
+
+`app/prompt.json` is the **sole handwritten application model**. The builder pinned in `prism/builder.lock.json` generates `app/src/`, `site/brand/upstream/`, `features/`, and `model/`. Do not edit those outputs as independent sources.
+
+```sh
 prism/build.sh          # regenerate from app/prompt.json
-prism/build.sh --check  # refuse a generated file that is stale or hand-edited
-just vv                 # verify everything in the pinned SDK
+prism/build.sh --check  # fail when generated outputs drift
+just vv                 # normative verification through the locked PrismPM SDK
 ```
 
-The `prism-build` workflow runs `--check` on every change to a model path.
+The [prism-build workflow](.github/workflows/prism-build.yml) checks generated files when its modeled inputs change. [Bootstrap acceptance](.github/workflows/bootstrap.yml) is a separate verification boundary; a badge or source file is not a substitute for its successful result on the relevant commit.
 
-## Artifacts
+## Model and evidence artifacts
 
-| Stakeholder concern | Artifact |
+| Stakeholder concern | Model artifact |
 | --- | --- |
-| Behavior: paging, cursor, rate limits, refusals | `app/src/PercevalDiscord.lex.tex`, proofs in `app/src/PercevalDiscordProofs.lex.tex` |
-| Security (STRIDE threats, one accepted with reason) | `app/src/Security.lex.tex` |
-| Quality (ISO/IEC 25010) | `app/src/Quality.lex.tex` |
-| Compliance (DCO, changelog, tests, docs, lint, advisories) | `app/src/Compliance.lex.tex` |
+| Discord behavior: paging, cursors, rate limits, refusals | `app/src/PercevalDiscord.lex.tex`; proofs in `app/src/PercevalDiscordProofs.lex.tex` |
+| Security and modeled STRIDE threats | `app/src/Security.lex.tex` |
+| Quality: ISO/IEC 25010 | `app/src/Quality.lex.tex` |
+| Compliance: DCO, changelog, tests, documentation, lint, advisories | `app/src/Compliance.lex.tex` |
 | Architecture and stakeholder views | `app/src/Architecture.lex.tex`, `app/src/Design.lex.tex` |
-| Upstream branding | `site/brand/upstream/` |
+| Upstream visual assets and attribution | `site/brand/upstream/` |
 
-## The code
+These are paths to reviewable artifacts, not claims that an external conformance authority has certified the output.
 
-The upstream code is verified against GrimoireLab's own test suites at pinned
-commits in [UOR-Foundation/community](https://github.com/UOR-Foundation/community/tree/claude/project-thread-3qbcxu/oracles/grimoirelab):
+## Upstream code and pull requests
 
-- `perceval-discord/`: the backend, 28 tests with archive replay, and a changelog entry
-- `chronicler-discord/`: the eventizer, 27 tests, and its docs section
-- `upstream.patch`: the README and help-text lines Perceval needs
+The related upstream-oriented implementation and tests are recorded in [UOR-Foundation/community's GrimoireLab oracle tree](https://github.com/UOR-Foundation/community/tree/claude/project-thread-3qbcxu/oracles/grimoirelab):
 
-## License
+- `perceval-discord/`: backend, 28 tests including archive replay, and a changelog entry.
+- `chronicler-discord/`: eventizer, 27 tests, and documentation.
+- `upstream.patch`: the proposed Perceval README and help-text changes.
 
-MIT OR Apache-2.0. The vendored CHAOSS marks keep their own licenses.
+The figures describe that recorded test inventory. **They do not establish a current upstream CI pass** without a matching test receipt.
 
-## Upstream pull requests
+Draft submission texts are in `upstream/perceval-pr.md` and `upstream/chronicler-pr.md`. Review those bodies and the current upstream acceptance requirements before proposing them to maintainers.
 
-`upstream/perceval-pr.md` and `upstream/chronicler-pr.md` are the drafted
-bodies of the two upstream pull requests. Each body links the artifacts above.
+## License and attribution
+
+Repository code: **MIT OR Apache-2.0**. Vendored CHAOSS marks retain their own licenses. The provisional Foundation banner is separate from CHAOSS project assets and does not imply CHAOSS endorsement.
