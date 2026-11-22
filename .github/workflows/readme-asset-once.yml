@@ -1,0 +1,41 @@
+name: Provision README illustration once
+on:
+  push:
+    branches:
+      - docs/readme-architect-uplift-20261122
+permissions:
+  contents: read
+jobs:
+  provision:
+    if: github.repository == 'UOR-Foundation/grimoirelab-discord' && github.ref == 'refs/heads/docs/readme-architect-uplift-20261122'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      - name: Vendor the source-pinned provisional Foundation PNG
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl --fail --location --show-error --silent --retry 3 --output assets/readme-banner-PLACEHOLDER.png https://raw.githubusercontent.com/UOR-Foundation/.github/b6affb6f22dc1a88a70fed20ba17da21feb1c290/profile/readme-banner-PLACEHOLDER.png
+          test "$(git hash-object assets/readme-banner-PLACEHOLDER.png)" = '29273d499d3891ccc728f10eef601776884e639d'
+          file assets/readme-banner-PLACEHOLDER.png
+          grep -Fq 'assets/readme-banner-PLACEHOLDER.png' README.md
+          grep -Fq 'not CHAOSS or GrimoireLab branding' README.md
+      - name: Commit asset and remove one-time write workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'uor-readme-assets'
+          git config user.email 'uor-readme-assets@users.noreply.github.com'
+          git add assets/readme-banner-PLACEHOLDER.png
+          git rm .github/workflows/readme-asset-once.yml
+          git diff --cached --check
+          git diff --cached --quiet && { echo 'Expected asset and workflow-removal diff' >&2; exit 1; }
+          git commit -m 'docs(readme): include checked-in Foundation provisional PNG'
+          git push origin HEAD:refs/heads/docs/readme-architect-uplift-20261122
